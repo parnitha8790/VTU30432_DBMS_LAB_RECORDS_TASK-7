@@ -1,0 +1,45 @@
+INSERTS A NEW RECORD IN THE MATCH_RESULT TABLE
+CREATE OR REPLACE TRIGGER insert_match_result
+AFTER INSERT ON match
+FOR EACH ROW
+BEGIN
+    INSERT INTO match_result (MatchID, TeamID, Result)
+    VALUES (:new.MatchID, :new.TeamID, 'Pending'); -- Assuming a default value of 'Pending' for Result
+END;
+/
+DISPLAYS THE DETAILS OF PLAYERS ALONG WITH THEIR TEAM DETAILS
+CREATE OR REPLACE TRIGGER insert_match_result
+AFTER INSERT ON match
+FOR EACH ROW
+BEGIN
+    INSERT INTO match_result (MatchID, TeamID, Result)
+    VALUES (:new.MatchID, :new.TeamID, 'Pending'); -- Assuming a default value of 'Pending' for Result
+END;
+/
+SQL>  Select * from PlayerTeamDetails;
+RETRIVE EVEN-NUMBERED PLAYERSIDS REGISTERED FOR ANY TOURNAMENT
+CREATE OR REPLACE PROCEDURE GetEvenPlayerIDsForTournament(in_tournament_id NUMBER, out_even_player_ids SYS.ODCINUMBERLIST) AS 
+BEGIN
+    out_even_player_ids := SYS.ODCINUMBERLIST(); -- Initialize the collection
+
+    -- Populate the collection with even-numbered PlayerIDs for the specified tournament
+    FOR player_rec IN (SELECT PlayerID FROM Player WHERE TournamentID = in_tournament_id AND MOD(PlayerID, 2) = 0) LOOP
+        out_even_player_ids.EXTEND;
+        out_even_player_ids(out_even_player_ids.COUNT) := player_rec.PlayerID;
+    END LOOP;
+END;
+/
+
+DECLARE
+    tournament_id NUMBER := 123; -- Replace with the desired tournament ID
+    even_player_ids SYS.ODCINUMBERLIST;
+BEGIN
+    GetEvenPlayerIDsForTournament(tournament_id, even_player_ids);
+
+    -- You can now use the even_player_ids collection as needed.
+    -- For example, to print the even PlayerIDs:
+    FOR i IN 1..even_player_ids.COUNT LOOP
+        DBMS_OUTPUT.PUT_LINE('Even PlayerID: ' || even_player_ids(i));
+    END LOOP;
+END;
+/
